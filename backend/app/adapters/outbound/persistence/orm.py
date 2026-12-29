@@ -15,7 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import Uuid
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -29,7 +29,7 @@ class LocationRow(Base):
         UniqueConstraint("name", "country", "latitude", "longitude", name="uq_location_identity"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
     country: Mapped[str] = mapped_column(String(100), default="")
     latitude: Mapped[float] = mapped_column(Numeric(9, 6))
@@ -47,7 +47,7 @@ class LocationAliasRow(Base):
 
     alias: Mapped[str] = mapped_column(String(200), primary_key=True)
     location_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("locations.id", ondelete="CASCADE"), index=True
+        Uuid(as_uuid=True), ForeignKey("locations.id", ondelete="CASCADE"), index=True
     )
 
 
@@ -57,9 +57,9 @@ class WeatherReadingRow(Base):
         Index("idx_weather_location_fetched", "location_id", "fetched_at"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
     location_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("locations.id", ondelete="CASCADE")
+        Uuid(as_uuid=True), ForeignKey("locations.id", ondelete="CASCADE")
     )
     temperature: Mapped[float] = mapped_column()
     temperature_unit: Mapped[str] = mapped_column(String(16))

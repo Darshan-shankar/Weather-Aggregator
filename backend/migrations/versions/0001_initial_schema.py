@@ -5,7 +5,6 @@ Revises:
 """
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
 
 revision = "0001"
 down_revision = None
@@ -16,7 +15,7 @@ depends_on = None
 def upgrade() -> None:
     op.create_table(
         "locations",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column("name", sa.String(200), nullable=False),
         sa.Column("country", sa.String(100), nullable=False, server_default=""),
         sa.Column("latitude", sa.Numeric(9, 6), nullable=False),
@@ -32,7 +31,7 @@ def upgrade() -> None:
         sa.Column("alias", sa.String(200), primary_key=True),
         sa.Column(
             "location_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Uuid(as_uuid=True),
             sa.ForeignKey("locations.id", ondelete="CASCADE"),
             nullable=False,
         ),
@@ -40,10 +39,10 @@ def upgrade() -> None:
     op.create_index("ix_location_aliases_location_id", "location_aliases", ["location_id"])
     op.create_table(
         "weather_readings",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Uuid(as_uuid=True), primary_key=True),
         sa.Column(
             "location_id",
-            postgresql.UUID(as_uuid=True),
+            sa.Uuid(as_uuid=True),
             sa.ForeignKey("locations.id", ondelete="CASCADE"),
             nullable=False,
         ),

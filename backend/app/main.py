@@ -16,7 +16,7 @@ from app.adapters.inbound.api.routes import router
 from app.adapters.outbound.clock import SystemClock
 from app.adapters.outbound.open_meteo.adapter import OpenMeteoAdapter
 from app.adapters.outbound.open_meteo.http_client import HttpClientConfig
-from app.adapters.outbound.persistence.repository import PostgresWeatherRepository
+from app.adapters.outbound.persistence.repository import SqliteWeatherRepository
 from app.config import Settings
 from app.domain.freshness import FreshnessPolicy
 from app.ports.outbound import Clock
@@ -32,8 +32,15 @@ def create_app(
     """Build the application. `clock` and `sleep` are injectable for tests."""
     settings = settings or Settings()
 
-    engine = create_engine(settings.database_url, pool_pre_ping=True)
-    repository = PostgresWeatherRepository(sessionmaker(engine, expire_on_commit=False))
+    connect_args = (
+        {"check_same_thread": False}
+        if settings.database_url.startswith("sqlite")
+        else {}
+    )
+    engine = create_engine(
+        settings.database_url, pool_pre_ping=True, connect_args=connect_args
+    )
+    repository = SqliteWeatherRepository(sessionmaker(engine, expire_on_commit=False))
     provider = OpenMeteoAdapter(
         session=requests.Session(),
         config=HttpClientConfig(

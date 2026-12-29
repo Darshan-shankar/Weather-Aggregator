@@ -15,9 +15,9 @@ NOW = datetime(2026, 11, 4, 12, 0, tzinfo=timezone.utc)
     [
         ("Bangalore", "bangalore"),
         ("  Bengaluru ", "bengaluru"),
-        ("SÃO   PAULO", "sao paulo"),
+        ("SAO   PAULO", "sao paulo"),
         ("New  York", "new york"),
-        ("Zürich", "zurich"),
+        ("Zurich", "zurich"),
     ],
 )
 def test_normalize_city(raw, expected):

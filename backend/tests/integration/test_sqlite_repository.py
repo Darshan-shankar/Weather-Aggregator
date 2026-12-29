@@ -1,11 +1,11 @@
-"""PostgresWeatherRepository end-to-end against a real PostgreSQL (no mocks)."""
+"""SqliteWeatherRepository end-to-end against SQLite (no mocks)."""
 
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 
-from app.adapters.outbound.persistence.repository import PostgresWeatherRepository
+from app.adapters.outbound.persistence.repository import SqliteWeatherRepository
 from app.domain.models import Location, WeatherReading
 from tests.support.fakes import T0, make_conditions, make_geo
 
@@ -14,7 +14,7 @@ pytestmark = pytest.mark.integration
 
 @pytest.fixture
 def repo(clean_database):
-    return PostgresWeatherRepository(clean_database.session_factory)
+    return SqliteWeatherRepository(clean_database.session_factory)
 
 
 def a_location(**overrides) -> Location:

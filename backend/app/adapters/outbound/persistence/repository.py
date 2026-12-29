@@ -1,12 +1,13 @@
-"""Outbound adapter: PostgreSQL implementation of WeatherRepositoryPort."""
+"""Outbound adapter: SQLite implementation of WeatherRepositoryPort."""
 
 from __future__ import annotations
 
 from decimal import Decimal
+from datetime import timezone
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.adapters.outbound.persistence.orm import (
@@ -36,6 +37,11 @@ def _to_location(row: LocationRow) -> Location:
 
 
 def _to_reading(row: WeatherReadingRow) -> WeatherReading:
+    def as_utc(value):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+
     return WeatherReading(
         id=row.id,
         location=_to_location(row.location),
@@ -46,12 +52,12 @@ def _to_reading(row: WeatherReadingRow) -> WeatherReading:
         humidity=row.humidity,
         weather_code=row.weather_code,
         weather_description=row.description,
-        observed_at=row.observed_at,
-        fetched_at=row.fetched_at,
+        observed_at=as_utc(row.observed_at),
+        fetched_at=as_utc(row.fetched_at),
     )
 
 
-class PostgresWeatherRepository(WeatherRepositoryPort):
+class SqliteWeatherRepository(WeatherRepositoryPort):
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
 
@@ -74,7 +80,7 @@ class PostgresWeatherRepository(WeatherRepositoryPort):
         with self._session_factory.begin() as session:
             # Atomic upsert: concurrent requests for a new city cannot create duplicates.
             session.execute(
-                pg_insert(LocationRow)
+                sqlite_insert(LocationRow)
                 .values(
                     id=location.id,
                     name=location.name,
@@ -83,13 +89,15 @@ class PostgresWeatherRepository(WeatherRepositoryPort):
                     longitude=_coord(location.longitude),
                     timezone=location.timezone,
                 )
-                .on_conflict_do_nothing(constraint="uq_location_identity")
+                .on_conflict_do_nothing(
+                    index_elements=["name", "country", "latitude", "longitude"]
+                )
             )
             row = session.execute(select(LocationRow).where(*identity)).scalar_one()
             for alias in aliases:
                 # An alias already owned by another location keeps its owner (first wins).
                 session.execute(
-                    pg_insert(LocationAliasRow)
+                    sqlite_insert(LocationAliasRow)
                     .values(alias=alias, location_id=row.id)
                     .on_conflict_do_nothing(index_elements=["alias"])
                 )

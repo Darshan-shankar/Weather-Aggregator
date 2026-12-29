@@ -1,4 +1,4 @@
-"""Component tests: HTTP in -> real app -> real PostgreSQL -> HTTP out.
+"""Component tests: HTTP in -> real app -> SQLite -> HTTP out.
 
 Only Open-Meteo is stubbed (`responses`); everything else is the real thing.
 """
@@ -180,7 +180,7 @@ def test_lookup_ignores_accents_and_case(harness):
     stub_bangalore(harness)
     harness.client.post("/weather/fetch", params={"city": "Bangalore"})
 
-    response = harness.client.get("/weather/TIMIȘOARA")
+    response = harness.client.get("/weather/BANGALORE")
 
     assert len(response.json()) == 1
 

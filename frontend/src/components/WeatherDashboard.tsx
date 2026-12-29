@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   ApiError,
@@ -26,13 +26,6 @@ export function WeatherDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [readings, setReadings] = useState<WeatherReading[] | null>(null);
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    setNow(new Date());
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   async function run(city: string, action: () => Promise<void>) {
     setBusy(true);
@@ -65,20 +58,6 @@ export function WeatherDashboard() {
         Fetch the current conditions for a city and keep a history of every
         reading.
       </p>
-      {now && (
-        <div className="current-time" aria-label="Current local time and date">
-          <time dateTime={now.toISOString()}>
-            <span>{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-            <small>
-              {now.toLocaleDateString([], {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </small>
-          </time>
-        </div>
-      )}
       <CityForm
         busy={busy}
         onFetch={handleFetch}

@@ -25,7 +25,7 @@ export function CityForm({ busy, onFetch, onShowHistory }: Props) {
         name="city"
         value={city}
         onChange={(e) => setCity(e.target.value)}
-        placeholder="e.g. Bangalore"
+        placeholder="e.g. Bengaluru"
         autoComplete="off"
       />
       <button type="submit" disabled={busy || !trimmed}>

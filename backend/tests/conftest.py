@@ -1,11 +1,11 @@
 import pytest
 
-from tests.support.postgres import PostgresDatabase
+from tests.support.sqlite import SqliteDatabase
 
 
 @pytest.fixture(scope="session")
 def database():
-    db = PostgresDatabase().start()
+    db = SqliteDatabase().start()
     yield db
     db.stop()
 

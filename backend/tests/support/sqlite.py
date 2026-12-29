@@ -1,13 +1,7 @@
-"""Real PostgreSQL for tests.
-
-TEST_DATABASE_URL must point to an available PostgreSQL database. The schema
-is created by running the real Alembic migrations, so the migration itself
-is under test too.
-"""
+"""SQLite database setup for tests."""
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from alembic import command
@@ -16,7 +10,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
-TABLES = "weather_readings, location_aliases, locations"
+TABLES = ("weather_readings", "location_aliases", "locations")
 
 
 def run_migrations(url: str) -> None:
@@ -26,21 +20,21 @@ def run_migrations(url: str) -> None:
     command.upgrade(cfg, "head")
 
 
-class PostgresDatabase:
+class SqliteDatabase:
     def __init__(self) -> None:
         self.url = ""
         self._engine = None
 
-    def start(self) -> "PostgresDatabase":
-        override = os.environ.get("TEST_DATABASE_URL")
-        if override:
-            self.url = override
-        else:
-            raise RuntimeError(
-                "TEST_DATABASE_URL is required for database-backed tests"
-            )
+    def start(self) -> "SqliteDatabase":
+        db_path = BACKEND_DIR / "test_weather.db"
+        db_path.unlink(missing_ok=True)
+        self.url = f"sqlite:///{db_path.as_posix()}"
         run_migrations(self.url)
-        self._engine = create_engine(self.url, pool_pre_ping=True)
+        self._engine = create_engine(
+            self.url,
+            pool_pre_ping=True,
+            connect_args={"check_same_thread": False},
+        )
         return self
 
     @property
@@ -49,7 +43,8 @@ class PostgresDatabase:
 
     def truncate(self) -> None:
         with self._engine.begin() as conn:
-            conn.execute(text(f"TRUNCATE {TABLES} CASCADE"))
+            for table in TABLES:
+                conn.execute(text(f'DELETE FROM "{table}"'))
 
     def scalar(self, sql: str):
         with self._engine.connect() as conn:

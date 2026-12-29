@@ -6,8 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg://weather:weather@localhost:5432/weather"
-    cache_max_age_seconds: int = 300  # freshness window for cached readings
+    database_url: str = "sqlite:///./weather.db"
+    cache_max_age_seconds: int = 300
 
     http_connect_timeout: float = 3.0
     http_read_timeout: float = 10.0
@@ -22,4 +22,4 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

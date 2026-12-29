@@ -1,4 +1,4 @@
-"""Behave hooks. Reuses the pytest harness: same PostgreSQL,
+"""Behave hooks. Reuses the pytest harness: same SQLite,
 same Open-Meteo stub, same wiring of the real application."""
 
 import sys
@@ -7,11 +7,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tests.support.harness import AppHarness  # noqa: E402
-from tests.support.postgres import PostgresDatabase  # noqa: E402
+from tests.support.sqlite import SqliteDatabase  # noqa: E402
 
 
 def before_all(context):
-    context.database = PostgresDatabase().start()
+    context.database = SqliteDatabase().start()
     context.harness = AppHarness(context.database).start()
 
 

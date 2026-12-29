@@ -57,7 +57,7 @@ def forecast_payload(
         "latitude": 12.97,
         "longitude": 77.59,
         "timezone": "GMT",
-        "current_units": {"temperature_2m": "°C", "wind_speed_10m": "km/h"},
+        "current_units": {"temperature_2m": "Â°C", "wind_speed_10m": "km/h"},
         "current": current,
     }
 

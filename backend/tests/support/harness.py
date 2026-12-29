@@ -1,6 +1,6 @@
 """Full-application harness shared by the component tests and the Behave BDD suite.
 
-It wires the *real* FastAPI app to the *real* PostgreSQL and
+It wires the *real* FastAPI app to the *real* SQLite and
 replaces only the outermost boundary - Open-Meteo - with an HTTP stub. Behave
 reuses this exact class, so there is no second copy of the infrastructure.
 """
@@ -14,11 +14,11 @@ from app.config import Settings
 from app.main import create_app
 from tests.support.fakes import T0, MutableClock
 from tests.support.open_meteo_stub import OpenMeteoStub
-from tests.support.postgres import PostgresDatabase
+from tests.support.sqlite import SqliteDatabase
 
 
 class AppHarness:
-    def __init__(self, database: PostgresDatabase) -> None:
+    def __init__(self, database: SqliteDatabase) -> None:
         self.database = database
 
     def start(self) -> "AppHarness":
